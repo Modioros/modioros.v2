@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; base-uri 'none'; form-action 'self'">
+<title>Mo TV | MoDiorOS</title><meta name="description" content="Flip through 137 channels, take a Mo Academia class, write an episode and run from the Token Wall.">
+<link rel="canonical" href="https://modioros.com/tv/"><meta property="og:type" content="website"><meta property="og:title" content="Mo TV"><meta property="og:description" content="Flip through 137 channels, take a Mo Academia class, write an episode and run from the Token Wall."><meta property="og:image" content="https://modioros.com/assets/share.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%2314264f' d='M0 0h32v32H0z'/%3E%3Ccircle cx='16' cy='20' r='8' fill='%23fecb00'/%3E%3Cpath fill='%23fff' d='M0 23h32v9H0z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Inter:wght@400;600;800&amp;display=swap"><link rel="stylesheet" href="tv.css"></head><body>
+<nav class="top" aria-label="Main"><a href="../">MoDiorOS</a><a href="../ventures/">Ventures</a><a href="../play/">Play Mo Scooter</a></nav>
+<main>
+<section class="band"><div class="w">
+<div class="hd"><h1>Mo TV network</h1><p>28 channels on air, 109 still snowing. Play three of them, flip through the rest, then pick your top three.</p></div>
+<div class="set"><div id="scr" aria-live="polite"></div>
+<div class="knobs"><div class="num d" id="num">1</div>
+<div class="two"><button id="dn">Ch down</button><button id="up">Ch up</button></div>
+<button class="yl" id="rnd">Surprise me</button>
+<form id="go"><input id="gon" inputmode="numeric" aria-label="Channel number" placeholder="1 to 137"><button>Go</button></form>
+<div class="found"><span id="ft"></span><div class="bar"><i id="fb"></i></div></div></div></div>
+</div></section>
+<section class="info band"><div class="w" id="info"></div></section>
+<section class="line band"><div class="w"><h2>Your top three</h2><p>You only get three slots. To add a fourth, cancel one.</p>
+<div class="slots" id="slots"></div><div class="act"><button id="copy">Copy my top three</button><span id="cm" role="status"></span></div><textarea id="ct" hidden readonly aria-label="Lineup text"></textarea></div></section>
+<section class="gd band" id="guide"><div class="w"><h2>Channel guide</h2><div class="ctl"><input id="q" type="search" placeholder="Search channels" aria-label="Search channels"><select id="st" aria-label="Filter by status"><option value="">Every status</option></select></div><div id="list"></div></div></section>
+</main><footer class="band"><div class="w"><p>Channel names are projects and ideas. They aren't claims that a company, trademark, partnership or service exists, and none of them is an investment offer. Mo Pharmacy is a guide, not a pharmacy. Mo Coin has no token and nothing to buy. Show ideas are just for fun.</p><p>Your scores and picks stay in this browser. Nothing is sent to us.</p><nav aria-label="Footer"><a href="../">MoDiorOS</a><a href="../ventures/">Ventures</a><a href="../lessons/">Lessons</a><a href="../play/">Mo Scooter</a><a href="../privacy/">Privacy</a></nav></div></footer>
+<script src="data.js"></script><script src="app.js"></script>
+</body></html>

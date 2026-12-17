@@ -10,6 +10,6 @@ These are the pages of modioros.com. GitHub Pages serves them for free from this
 
 `assets/share.jpg` is the picture people see when someone shares a link. Replace it by hand if the headline changes.
 
-`play/game.js` and `play/game.css` are the Mo Scooter game, edited by hand.
+`play/game.js` and `play/game.css` are the Mo Scooter game, edited by hand. The files in `tv/` are Mo TV, also edited by hand.
 
 This repository is public. Keep passwords, personal details and private drafts out of it.

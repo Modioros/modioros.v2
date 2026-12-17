@@ -216,7 +216,7 @@ const privacy = () => head('Privacy') +
 const lost = () => head("That page isn't here", 'We rebuilt this site in December 2026, and some old pages are gone.') + `<div class="page"><div class="in"><p class="row"><a class="btn" href="/">Go to the home page</a><a class="btn line" href="/newsroom/open-letter/">Read the open letter</a></p></div></div>`;
 const hop = to => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="0; url=${to}"><meta name="robots" content="noindex"><title>Open letter | MoDiorOS</title></head><body><p><a href="${to}">Read the open letter to artificial intelligence</a></p></body></html>\n`;
 
-const urls = ['', ...FOOT.map(x => x[0])];
+const urls = ['', ...FOOT.map(x => x[0]), 'tv/'];
 return {
   'index.html': page('', 'MoDiorOS: human potential without borders', "An edtech platform to teach and help our communities' youngest and brightest build their communities.", home),
   'newsroom/open-letter/index.html': page('newsroom/open-letter/', 'An open letter to artificial intelligence, from Gen Z', 'By Mahamat Djour, founder of MoDiorOS. No one does it alone. And no one can do it alone.', letter),

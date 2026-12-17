@@ -55,7 +55,7 @@ export const VENTURES = {
     ['mo-and-mud', 'Mo & Mud', 'Pottery and ceramics by Mo, for everyday use.', ['See it in the store', 'store/#made']],
     ['beri', 'Beri', 'A single by Mo Djour. No release date yet.'],
     ['mo-music', 'Mo Music', 'Music and storytelling from Mo Djour.'],
-    ['motv', 'MoTV', 'Original stories: the world through Mo.'],
+    ['motv', 'MoTV', 'Original stories: the world through Mo.', ['Turn on Mo TV', 'tv/']],
   ],
   'Ideas': [
     ['oasis', 'Lasagna, or Modioros Oasis', 'A learning campus in Chad that joins school, farming, business and community life.'],
