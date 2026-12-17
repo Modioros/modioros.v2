@@ -152,15 +152,15 @@ draw(false);
 const NAV = [['newsroom/open-letter/', 'The letter'], ['learn/', 'Learn'], ['build/', 'Build'], ['explore/', 'Explore']];
 const FOOT = [...NAV, ['help/', 'Find help'], ['guides/', 'Guides'], ['lessons/', 'Lessons'], ['store/', 'Store'], ['ventures/', 'Ventures'], ['play/', 'Play'], ['me/', 'My space'], ['business/', 'For schools and teams'], ['global/chad/', 'Chad'], ['about/', 'About'], ['privacy/', 'Privacy'], ['fr/', 'Français'], ['ar/', 'العربية']];
 const csp = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; base-uri 'none'; form-action 'self'">`;
-const page = (path, title, desc, body, { up, attrs = 'lang="en"', extra = '' } = {}) => {
+const page = (path, title, desc, body, { up, attrs = 'lang="en"', extra = '', account = false } = {}) => {
   const root = up ?? '../'.repeat(path.split('/').length - 1), home = root || './';
   return `<!doctype html>
 <html ${attrs}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-${csp}
+${account ? csp.replace("base-uri", `connect-src ${more.REACH}; base-uri`) : csp}
 <title>${title}</title><meta name="description" content="${desc}">
 <link rel="canonical" href="${SITE}${path}"><meta property="og:type" content="website"><meta property="og:url" content="${SITE}${path}"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:image" content="${SITE}assets/share.jpg"><meta name="twitter:card" content="summary_large_image">${extra}
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%2314264f' d='M0 0h32v32H0z'/%3E%3Ccircle cx='16' cy='20' r='8' fill='%23fecb00'/%3E%3Cpath fill='%23fff' d='M0 23h32v9H0z'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=Newsreader:opsz,wght@6..72,400..600&amp;display=swap"><link rel="stylesheet" href="${root}assets/site.css"><script defer src="${root}assets/site.js"></script></head>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=Newsreader:opsz,wght@6..72,400..600&amp;display=swap"><link rel="stylesheet" href="${root}assets/site.css"><script defer src="${root}assets/site.js"></script>${account ? `<script defer src="${root}assets/account.js"></script>` : ''}</head>
 <body><a class="skip" href="#main">Skip to content</a>
 <header class="bar"><nav class="in" aria-label="Main"><a href="${home}">MoDiorOS</a>${NAV.map(([h, t]) => `<a href="${root}${h}"${h === path ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav></header>
 <main id="main">${body(root)}</main>
@@ -214,7 +214,7 @@ const about = r => head('Building from Chad for the world') +
 <section class="night"><div class="in"><p class="quote">Technology should expand agency, not replace it.</p></div></section>`;
 
 const privacy = () => head('Privacy') +
-`<div class="page"><div class="in"><h2>What we collect</h2><p>This site has no ads and no tracking. We don't collect your name, your email or what you type. A guest account is only a note in your own browser, so we can't see it or recover it.</p><h2>What stays with you</h2><p>Your plan, your name in My space, saved guides and finished lessons stay in your own browser. To erase them, open <a href="../me/">My space</a> and choose Erase everything.</p><h2>What others may see</h2><p>The company that hosts these pages keeps ordinary server logs, and the lettering loads from Google Fonts. If you open your plan in Claude or ChatGPT, that company's privacy policy applies. If you email us, we see your address and what you wrote.</p></div></div>`;
+`<div class="page"><div class="in"><h2>What we collect</h2><p>This site has no ads and no tracking. We don't collect your name, your email or what you type. A guest account is only a note in your own browser, so we can't see it or recover it.</p>${more.SIGNIN ? `<h2>If you sign in</h2><p>Signing in is optional. Auth0, a company owned by Okta, handles it, and Apple, Google or your school tells Auth0 who you are. Auth0 may keep your name and email. Our own service keeps your plan, saved guides, finished lessons and an ID number, and not your name or email. Delete my account in <a href="../me/">My space</a> erases what our service keeps. To have the Auth0 record removed too, <a href="mailto:${more.MAIL}">email us</a>.</p>` : ''}<h2>What stays with you</h2><p>Your plan, your name in My space, saved guides and finished lessons stay in your own browser. To erase them, open <a href="../me/">My space</a> and choose Erase everything.</p><h2>What others may see</h2><p>The company that hosts these pages keeps ordinary server logs, and the lettering loads from Google Fonts. If you open your plan in Claude or ChatGPT, that company's privacy policy applies. If you email us, we see your address and what you wrote.</p></div></div>`;
 
 const lost = () => head("That page isn't here", 'We rebuilt this site in December 2026, and some old pages are gone.') + `<div class="page"><div class="in"><p class="row"><a class="btn" href="/">Go to the home page</a><a class="btn line" href="/newsroom/open-letter/">Read the open letter</a></p></div></div>`;
 const hop = (to, label = 'Read the open letter to artificial intelligence', title = 'Open letter') => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="0; url=${to}"><meta name="robots" content="noindex"><title>${title} | MoDiorOS</title></head><body><p><a href="${to}">${label}</a></p></body></html>\n`;
@@ -233,7 +233,7 @@ return {
   'lessons/index.html': page('lessons/', 'Lessons | MoDiorOS', 'Short lessons, three steps each.', more.lessons(head)),
   'store/index.html': page('store/', 'Store | MoDiorOS', 'Free tools today, and clothing, pottery and jewelry being made by Mo.', more.store(head)),
   'ventures/index.html': page('ventures/', 'Ventures | MoDiorOS', 'One vision, many ventures: what is open, being made, and still an idea.', more.ventures(head)),
-  'me/index.html': page('me/', 'My space | MoDiorOS', 'Learn as a guest. Keep your plan, guides and progress with no email or password.', more.me(head)),
+  'me/index.html': page('me/', 'My space | MoDiorOS', 'Learn as a guest. Keep your plan, guides and progress with no email or password.', more.me(head), { account: more.SIGNIN }),
   'business/index.html': page('business/', 'For schools and teams | MoDiorOS', 'Start with one real task. Workshops, pilots and creative projects.', more.business(head)),
   'fr/index.html': page('fr/', 'MoDiorOS en français', 'MoDiorOS aide les jeunes à apprendre et à construire leur communauté.', more.fr, { attrs: 'lang="fr"' }),
   'ar/index.html': page('ar/', 'MoDiorOS بالعربية', 'يساعد MoDiorOS الشباب على التعلّم وبناء مجتمعاتهم.', more.ar, { attrs: 'lang="ar" dir="rtl"' }),

@@ -161,8 +161,9 @@ if ($('#me')) {
   let sure = false;
   $('#erase').addEventListener('click', e => {
     if (!sure) { sure = true; e.target.textContent = 'Tap again to erase'; setTimeout(() => { sure = false; e.target.textContent = 'Erase everything'; }, 5000); return; }
-    KEYS.forEach(k => { try { localStorage.removeItem('modioros-' + k); } catch (x) {} }); sure = false; e.target.textContent = 'Erase everything'; show(); msg('Everything is erased from this browser.');
+    [...KEYS, 'base'].forEach(k => { try { localStorage.removeItem('modioros-' + k); sessionStorage.removeItem('modioros-session'); } catch (x) {} }); dispatchEvent(new Event('modioros-erased')); sure = false; e.target.textContent = 'Erase everything'; show(); msg('Everything is erased from this browser.');
   });
+  addEventListener('modioros-data', show);
   show();
 }
 })();
