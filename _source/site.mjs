@@ -1,4 +1,6 @@
 // Builds every file of modioros.com. No framework, no server: run `node write.mjs` to write the pages.
+import * as more from './more.mjs';
+
 export const build = (SITE = 'https://modioros.com/') => {
 const rnd = s => () => (s = s * 16807 % 2147483647) / 2147483647;
 const n = x => Math.round(x * 10) / 10;
@@ -92,7 +94,7 @@ if (gap) {
 }
 const copy = async (text, button) => {
   const was = button.textContent;
-  try { await navigator.clipboard.writeText(text); button.textContent = 'Copied'; }
+  try { await navigator.clipboard.writeText(text); button.textContent = button.dataset.said || 'Copied'; }
   catch (e) { button.textContent = 'Press and hold the text to copy'; }
   setTimeout(() => { button.textContent = was; }, 2500);
 };
@@ -145,12 +147,13 @@ draw(false);
 })();
 `;
 
-const NAV = [['newsroom/open-letter/', 'The letter'], ['learn/', 'Learn'], ['build/', 'Build'], ['about/', 'About']];
+const NAV = [['newsroom/open-letter/', 'The letter'], ['learn/', 'Learn'], ['build/', 'Build'], ['explore/', 'Explore']];
+const FOOT = [...NAV, ['guides/', 'Guides'], ['lessons/', 'Lessons'], ['store/', 'Store'], ['ventures/', 'Ventures'], ['play/', 'Play'], ['me/', 'My space'], ['business/', 'For schools and teams'], ['about/', 'About'], ['privacy/', 'Privacy'], ['fr/', 'Français'], ['ar/', 'العربية']];
 const csp = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; base-uri 'none'; form-action 'self'">`;
-const page = (path, title, desc, body, up) => {
+const page = (path, title, desc, body, { up, attrs = 'lang="en"' } = {}) => {
   const root = up ?? '../'.repeat(path.split('/').length - 1), home = root || './';
   return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html ${attrs}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 ${csp}
 <title>${title}</title><meta name="description" content="${desc}">
 <link rel="canonical" href="${SITE}${path}"><meta property="og:type" content="website"><meta property="og:url" content="${SITE}${path}"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:image" content="${SITE}assets/share.jpg"><meta name="twitter:card" content="summary_large_image">
@@ -159,7 +162,7 @@ ${csp}
 <body><a class="skip" href="#main">Skip to content</a>
 <header class="bar"><nav class="in" aria-label="Main"><a href="${home}">MoDiorOS</a>${NAV.map(([h, t]) => `<a href="${root}${h}"${h === path ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav></header>
 <main id="main">${body(root)}</main>
-<footer class="foot"><div class="in"><nav aria-label="Footer">${NAV.map(([h, t]) => `<a href="${root}${h}">${t}</a>`).join('')}<a href="${root}privacy/">Privacy</a></nav><p>MoDiorOS, founded by Mahamat Djour. Building from Chad for the world.</p></div></footer>
+<footer class="foot"><div class="in"><nav aria-label="Footer">${FOOT.map(([h, t]) => `<a href="${root}${h}"${h === 'fr/' ? ' lang="fr"' : h === 'ar/' ? ' lang="ar"' : ''}>${t}</a>`).join('')}</nav><p>MoDiorOS, founded by Mahamat Djour. Building from Chad for the world.</p></div></footer>
 </body></html>
 `;
 };
@@ -170,6 +173,7 @@ const home = r => `<div class="hero"><div class="in"><h1>Human potential without
 <section><div class="in two"><p class="quote">No one does it alone. And no one can do it alone.</p><div><p>That line is from an open letter to artificial intelligence by our founder, Mahamat Djour. It's about who gets heard, who gets left out, and what we owe the people we live next to.</p><p><a href="${r}newsroom/open-letter/">Read the whole letter</a></p></div></div></section>
 <section class="field"><div class="in"><h2 id="q">What do you want to build?</h2><form id="goal" action="${r}build/" class="row"><input aria-labelledby="q" maxlength="200" autocomplete="off" placeholder="A tutoring club, an app, a song"><button class="btn">Start</button></form><p class="note">Answer three short questions and leave with a plan for any AI you already use. Your answers stay in your browser.</p></div></section>
 <section><div class="in two"><h2>Start with a question, not a credential</h2><div><p>Learning is for everyone. We're planning a small pilot for students in N'Djamena who are preparing for the Bac.</p><p><a href="${r}learn/">See how we learn</a></p></div></div></section>
+<section class="close"><div class="in"><ul class="tiles"><li><a href="${r}guides/"><b>Guides</b><span>One first step for money, school, work and home</span></a></li><li><a href="${r}store/"><b>Store</b><span>Free tools now, Mo's own goods next</span></a></li><li><a href="${r}ventures/"><b>Ventures</b><span>Everything Mo is building</span></a></li></ul><p class="note"><a href="${r}explore/">Search everything</a></p></div></section>
 <section class="night"><div class="in"><p class="quote">Receive what you need. Give what you can. Leave something for the next person.</p></div></section>`;
 
 const letter = () => `<div class="head"><div class="in"><h1>An open letter to artificial intelligence, from Gen Z</h1><p>Mahamat Djour, founder of MoDiorOS. Chicago, December 2026</p></div><figure>${night}</figure></div>
@@ -207,12 +211,12 @@ const about = r => head('Building from Chad for the world') +
 `<div class="page"><div class="in two"><div><p>I started MoDiorOS because I wanted kids like me, especially in Chad, to have access to the same opportunities as everyone else.</p><p>My journey through education and finance in America taught me what access can unlock. Egypt gave me another way to tell my story through music, memory and friendship.</p><p>MoDiorOS brings those experiences together: a place to learn, create, build and connect.</p></div><div><p><b>Mahamat Djour</b><br>Founder</p><p><a href="${r}newsroom/open-letter/">Read my open letter to artificial intelligence</a></p></div></div></div>`;
 
 const privacy = () => head('Privacy') +
-`<div class="page"><div class="in"><h2>What we collect</h2><p>This site has no accounts, no ads and no tracking. We don't collect your name, your email or what you type.</p><h2>What stays with you</h2><p>The plan you write on the Build page is saved in your own browser. Choose Start over to erase it.</p><h2>What others may see</h2><p>The company that hosts these pages keeps ordinary server logs, and the lettering loads from Google Fonts. If you open your plan in Claude or ChatGPT, that company's privacy policy applies.</p></div></div>`;
+`<div class="page"><div class="in"><h2>What we collect</h2><p>This site has no accounts, no ads and no tracking. We don't collect your name, your email or what you type.</p><h2>What stays with you</h2><p>Your plan, your name in My space, saved guides and finished lessons stay in your own browser. To erase them, open <a href="../me/">My space</a> and choose Erase everything.</p><h2>What others may see</h2><p>The company that hosts these pages keeps ordinary server logs, and the lettering loads from Google Fonts. If you open your plan in Claude or ChatGPT, that company's privacy policy applies. If you email us, we see your address and what you wrote.</p></div></div>`;
 
 const lost = () => head("That page isn't here", 'We rebuilt this site in December 2026, and some old pages are gone.') + `<div class="page"><div class="in"><p class="row"><a class="btn" href="/">Go to the home page</a><a class="btn line" href="/newsroom/open-letter/">Read the open letter</a></p></div></div>`;
 const hop = to => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="0; url=${to}"><meta name="robots" content="noindex"><title>Open letter | MoDiorOS</title></head><body><p><a href="${to}">Read the open letter to artificial intelligence</a></p></body></html>\n`;
 
-const urls = ['', ...NAV.map(x => x[0]), 'privacy/'];
+const urls = ['', ...FOOT.map(x => x[0])];
 return {
   'index.html': page('', 'MoDiorOS: human potential without borders', "An edtech platform to teach and help our communities' youngest and brightest build their communities.", home),
   'newsroom/open-letter/index.html': page('newsroom/open-letter/', 'An open letter to artificial intelligence, from Gen Z', 'By Mahamat Djour, founder of MoDiorOS. No one does it alone. And no one can do it alone.', letter),
@@ -220,11 +224,21 @@ return {
   'build/index.html': page('build/', 'Build something | MoDiorOS', 'Answer three short questions and leave with a plan for any AI you already use.', make),
   'about/index.html': page('about/', 'About | MoDiorOS', 'Why Mahamat Djour started MoDiorOS: building from Chad for the world.', about),
   'privacy/index.html': page('privacy/', 'Privacy | MoDiorOS', 'No accounts, no ads and no tracking.', privacy),
-  '404.html': page('', "That page isn't here | MoDiorOS", 'This page has moved or is gone.', lost, '/'),
+  '404.html': page('', "That page isn't here | MoDiorOS", 'This page has moved or is gone.', lost, { up: '/', attrs: 'lang="en" data-lost="/"' }),
+  'explore/index.html': page('explore/', 'Explore | MoDiorOS', 'Search every guide, lesson, venture and tool on MoDiorOS.', more.explore),
+  'guides/index.html': page('guides/', 'Guides | MoDiorOS', 'One first step and one trusted place to go, for money, school, work and home.', more.guides(head)),
+  'lessons/index.html': page('lessons/', 'Lessons | MoDiorOS', 'Short lessons, three steps each.', more.lessons(head)),
+  'store/index.html': page('store/', 'Store | MoDiorOS', 'Free tools today, and clothing, pottery and jewelry being made by Mo.', more.store(head)),
+  'ventures/index.html': page('ventures/', 'Ventures | MoDiorOS', 'One vision, many ventures: what is open, being made, and still an idea.', more.ventures(head)),
+  'me/index.html': page('me/', 'My space | MoDiorOS', 'Your plan, saved guides and progress, with no account.', more.me(head)),
+  'business/index.html': page('business/', 'For schools and teams | MoDiorOS', 'Start with one real task. Workshops, pilots and creative projects.', more.business(head)),
+  'fr/index.html': page('fr/', 'MoDiorOS en français', 'MoDiorOS aide les jeunes à apprendre et à construire leur communauté.', more.fr, { attrs: 'lang="fr"' }),
+  'ar/index.html': page('ar/', 'MoDiorOS بالعربية', 'يساعد MoDiorOS الشباب على التعلّم وبناء مجتمعاتهم.', more.ar, { attrs: 'lang="ar" dir="rtl"' }),
+  'play/index.html': more.play(csp),
   'letter/index.html': hop('../newsroom/open-letter/'),
   'newsroom/index.html': hop('open-letter/'),
-  'assets/site.css': css,
-  'assets/site.js': js,
+  'assets/site.css': css + more.css,
+  'assets/site.js': js + more.js,
   'robots.txt': `User-agent: *\nAllow: /\nSitemap: ${SITE}sitemap.xml\n`,
   'sitemap.xml': `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(u => `<url><loc>${SITE}${u}</loc></url>`).join('')}</urlset>\n`,
 };

@@ -4,10 +4,12 @@ These are the pages of modioros.com. GitHub Pages serves them for free from this
 
 ## Change the site
 
-1. Edit `_source/site.mjs`. It holds every page, the styles and the pictures of both cities.
+1. Edit `_source/more.mjs` for guides, lessons, the store, ventures, My space, French and Arabic. Edit `_source/site.mjs` for the home page, the letter, Learn, Build, About and Privacy.
 2. From this folder, run `node _source/write.mjs .`
 3. Commit the files that changed. The live site updates in a few minutes.
 
 `assets/share.jpg` is the picture people see when someone shares a link. Replace it by hand if the headline changes.
+
+`play/game.js` and `play/game.css` are the Mo Scooter game, edited by hand.
 
 This repository is public. Keep passwords, personal details and private drafts out of it.

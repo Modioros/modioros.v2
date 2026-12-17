@@ -40,3 +40,27 @@ input{flex:1 1 300px;height:56px;padding:0 16px;border:2px solid var(--ink);bord
 .plan{border:2px solid var(--ink);border-radius:4px;background:var(--bg);padding:clamp(20px,4vw,36px);max-width:760px}.plan dt{font-size:16px;color:var(--soft)}.plan dd{margin:0 0 16px;font-size:22px;line-height:1.35;font-weight:700;overflow-wrap:anywhere}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.close{padding-top:0}
+select{width:100%;height:56px;padding:0 12px;border:2px solid var(--ink);border-radius:4px;background:var(--bg);color:inherit;font:inherit;margin-top:6px}
+.head input{border-color:#fff;background:#fff;color:#10203f}.head h1 label{cursor:text}
+.two.top{align-items:start}
+.tiles,.hits,.goods,.rows{list-style:none;margin:0;padding:0}
+.tiles{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.tiles a{display:block;height:100%;padding:22px;border-radius:4px;background:var(--field);color:var(--ink);text-decoration:none}.tiles b,.hits b{display:block;font-size:22px;line-height:1.25}.tiles a:hover b,.hits a:hover b{text-decoration:underline;text-underline-offset:.2em}
+.hits a{display:block;padding:16px 0;border-bottom:1px solid var(--soft);color:var(--ink);text-decoration:none}.hits span{color:var(--soft)}
+.group{padding:0 0 clamp(36px,6vw,64px)}.group h2,.lesson h2{font-size:clamp(26px,3.4vw,34px)}
+@media(min-width:820px){.group,.lesson{display:grid;grid-template-columns:260px 1fr;gap:0 48px}}
+details{border-top:2px solid var(--ink)}details:last-child{border-bottom:2px solid var(--ink)}
+summary{cursor:pointer;padding:16px 36px 16px 0;font-weight:700;font-size:20px;line-height:1.35;list-style:none;position:relative}summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:6px;top:12px;font-size:26px;font-weight:400}details[open] summary::after{content:"\2013"}
+details .copy{margin-bottom:22px}.links{display:grid;gap:2px}.links a{min-height:44px;display:inline-flex;align-items:center}
+.rows li{border-top:1px solid var(--soft);padding:16px 0}.rows h3{margin:0}.rows li:target{background:var(--field);box-shadow:0 0 0 12px var(--field)}
+.lesson{padding-top:0;padding-bottom:clamp(40px,6vw,64px);scroll-margin-top:20px}
+.check{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer}.check input{flex:none;width:24px;height:24px;accent-color:#14264f}
+.goods{display:grid;gap:32px 48px;margin-top:32px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
+.field .copy:not(button){background:none}.plan .note{color:var(--soft)}.plan label b{font-weight:700}
+.night .btn{color:#10203f}
+.hi{max-width:420px;margin-bottom:48px}.hi label{display:block;font-weight:700;margin-bottom:6px}.hi input{width:100%}
+.away{position:absolute;width:1px;height:1px;opacity:0;flex:none;padding:0;border:0}.away:focus-visible+button,.row:has(.away:focus-visible) label{outline:3px solid currentColor;outline-offset:3px}
+.ask.one li{grid-template-columns:1fr}.ask.one .copy{justify-self:start}
+[dir=rtl] .skip{left:auto;right:-999px}[dir=rtl] .skip:focus{right:12px}[dir=rtl] body{font-family:system-ui,"Geeza Pro","Noto Sans Arabic",sans-serif}[dir=rtl] h1,[dir=rtl] h2{line-height:1.3;font-stretch:normal}[dir=rtl] .bar a:first-child{margin:0 0 0 auto}
