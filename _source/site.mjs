@@ -1,5 +1,6 @@
 // Builds every file of modioros.com. No framework, no server: run `node write.mjs` to write the pages.
 import * as more from './more.mjs';
+import * as local from './local.mjs';
 
 export const build = (SITE = 'https://modioros.com/') => {
 const rnd = s => () => (s = s * 16807 % 2147483647) / 2147483647;
@@ -39,6 +40,7 @@ const ndjamena = () => {
 };
 
 const panorama = `<svg viewBox="0 0 1600 420" preserveAspectRatio="xMidYMax slice" role="img" aria-label="One skyline: a snowy night in Chicago on the left, sunrise in N'Djamena on the right"><defs><linearGradient id="d"><stop stop-color="#14264f"/><stop offset=".42" stop-color="#1d3a78"/><stop offset=".6" stop-color="#8fc1e3"/><stop offset=".78" stop-color="#ffd98a"/><stop offset="1" stop-color="#ffb866"/></linearGradient><linearGradient id="u" x2="0" y2="1"><stop stop-color="#14264f"/><stop offset=".75" stop-color="#14264f" stop-opacity="0"/></linearGradient></defs><path fill="url(#d)" d="M0 0h1600v420H0z"/><path fill="url(#u)" d="M0 0h1600v420H0z"/>${P(box(700, 380, 310, 40), '#4f93c9')}${ndjamena()}${chicago()}</svg>`;
+const sunrise = `<svg viewBox="820 0 780 420" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Sunrise over N'Djamena, with the Grand Mosque, palms and market roofs beside the river"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#14264f"/><stop offset=".38" stop-color="#4f93c9"/><stop offset=".72" stop-color="#ffd98a"/><stop offset="1" stop-color="#ffb866"/></linearGradient></defs><path fill="url(#s)" d="M820 0h780v420H820z"/>${P(box(820, 380, 190, 40), '#4f93c9')}${ndjamena()}</svg>`;
 const night = `<svg viewBox="0 0 1380 420" preserveAspectRatio="xMidYMax slice" role="img" aria-label="First snow falling on the Chicago skyline at night">${chicago()}<g transform="translate(690)">${chicago(29, -99)}</g></svg>`;
 
 const css = `:root{color-scheme:light dark;--night:#14264f;--deep:#0c1937;--sun:#fecb00;--bg:light-dark(#fff,#0c1937);--ink:light-dark(#10203f,#eef4fb);--soft:light-dark(#475878,#b6c4dc);--field:light-dark(#b3ddf2,#1d3a78);--link:light-dark(#a80a28,#ffd98a)}
@@ -148,15 +150,15 @@ draw(false);
 `;
 
 const NAV = [['newsroom/open-letter/', 'The letter'], ['learn/', 'Learn'], ['build/', 'Build'], ['explore/', 'Explore']];
-const FOOT = [...NAV, ['guides/', 'Guides'], ['lessons/', 'Lessons'], ['store/', 'Store'], ['ventures/', 'Ventures'], ['play/', 'Play'], ['me/', 'My space'], ['business/', 'For schools and teams'], ['about/', 'About'], ['privacy/', 'Privacy'], ['fr/', 'Français'], ['ar/', 'العربية']];
+const FOOT = [...NAV, ['help/', 'Find help'], ['guides/', 'Guides'], ['lessons/', 'Lessons'], ['store/', 'Store'], ['ventures/', 'Ventures'], ['play/', 'Play'], ['me/', 'My space'], ['business/', 'For schools and teams'], ['global/chad/', 'Chad'], ['about/', 'About'], ['privacy/', 'Privacy'], ['fr/', 'Français'], ['ar/', 'العربية']];
 const csp = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; base-uri 'none'; form-action 'self'">`;
-const page = (path, title, desc, body, { up, attrs = 'lang="en"' } = {}) => {
+const page = (path, title, desc, body, { up, attrs = 'lang="en"', extra = '' } = {}) => {
   const root = up ?? '../'.repeat(path.split('/').length - 1), home = root || './';
   return `<!doctype html>
 <html ${attrs}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 ${csp}
 <title>${title}</title><meta name="description" content="${desc}">
-<link rel="canonical" href="${SITE}${path}"><meta property="og:type" content="website"><meta property="og:url" content="${SITE}${path}"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:image" content="${SITE}assets/share.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="${SITE}${path}"><meta property="og:type" content="website"><meta property="og:url" content="${SITE}${path}"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:image" content="${SITE}assets/share.jpg"><meta name="twitter:card" content="summary_large_image">${extra}
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%2314264f' d='M0 0h32v32H0z'/%3E%3Ccircle cx='16' cy='20' r='8' fill='%23fecb00'/%3E%3Cpath fill='%23fff' d='M0 23h32v9H0z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=Newsreader:opsz,wght@6..72,400..600&amp;display=swap"><link rel="stylesheet" href="${root}assets/site.css"><script defer src="${root}assets/site.js"></script></head>
 <body><a class="skip" href="#main">Skip to content</a>
@@ -170,7 +172,7 @@ const head = (h1, lead) => `<div class="head"><div class="in"><h1>${h1}</h1>${le
 
 const home = r => `<div class="hero"><div class="in"><h1>Human potential without borders</h1><p class="lead">MoDiorOS is an edtech platform to teach and help our communities' youngest and brightest build their communities.</p><p class="row"><a class="btn" href="${r}newsroom/open-letter/">Read the open letter</a><a class="btn line" href="${r}build/">Build something</a></p></div>
 <figure>${panorama}<figcaption><div class="in"><span>Midnight in Chicago</span><span><b id="gap">7 AM</b> in N'Djamena</span></div></figcaption></figure></div>
-<section><div class="in two"><p class="quote">No one does it alone. And no one can do it alone.</p><div><p>That line is from an open letter to artificial intelligence by our founder, Mahamat Djour. It's about who gets heard, who gets left out, and what we owe the people we live next to.</p><p><a href="${r}newsroom/open-letter/">Read the whole letter</a></p></div></div></section>
+<section><div class="in two"><p class="quote">No one does it alone. And no one can do it alone.</p><div><p>That line is from an open letter to artificial intelligence by our founder, Mahamat Djour. It's about who gets heard, who gets left out, and what we owe the people we live next to.</p><p><a href="${r}newsroom/open-letter/">Read the whole letter</a></p><p><a href="${r}help/">Need help in Chicago right now?</a></p></div></div></section>
 <section class="field"><div class="in"><h2 id="q">What do you want to build?</h2><form id="goal" action="${r}build/" class="row"><input aria-labelledby="q" maxlength="200" autocomplete="off" placeholder="A tutoring club, an app, a song"><button class="btn">Start</button></form><p class="note">Answer three short questions and leave with a plan for any AI you already use. Your answers stay in your browser.</p></div></section>
 <section><div class="in two"><h2>Start with a question, not a credential</h2><div><p>Learning is for everyone. We're planning a small pilot for students in N'Djamena who are preparing for the Bac.</p><p><a href="${r}learn/">See how we learn</a></p></div></div></section>
 <section class="close"><div class="in"><ul class="tiles"><li><a href="${r}guides/"><b>Guides</b><span>One first step for money, school, work and home</span></a></li><li><a href="${r}store/"><b>Store</b><span>Free tools now, Mo's own goods next</span></a></li><li><a href="${r}ventures/"><b>Ventures</b><span>Everything Mo is building</span></a></li></ul><p class="note"><a href="${r}explore/">Search everything</a></p></div></section>
@@ -198,9 +200,9 @@ const prompts = [
   ['Meet a new idea', 'Explain [topic] as if I am seeing it for the first time. Use one example from daily life.', 'Explique-moi [sujet] comme si je le découvrais. Prends un exemple de la vie quotidienne.'],
   ['Check what you know', 'Ask me five questions about [topic], one at a time. Tell me what I got wrong and why.', 'Pose-moi cinq questions sur [sujet], une par une. Dis-moi ce que j\'ai faux et pourquoi.'],
   ['Make your work better', 'Here is my answer. Do not rewrite it. Show me the weakest part and ask me how I would fix it.', 'Voici ma réponse. Ne la réécris pas. Montre-moi le point le plus faible et demande-moi comment je le corrigerais.']];
-const learn = () => head('Start with a question, not a credential', 'Learning is for everyone. You can begin tonight, with the phone you have and the AI you already use.') +
+const learn = r => head('Start with a question, not a credential', 'Learning is for everyone. You can begin tonight, with the phone you have and the AI you already use.') +
 `<div class="page"><div class="in"><h2>Three things to ask any AI</h2><p>Put your own subject in the brackets. Each one is in English and French.</p><ul class="ask">${prompts.map(([t, en, fr], i) => `<li><div><h3>${t}</h3><p id="e${i}">${en}</p><button class="btn line copy" type="button" data-copy="#e${i}">Copy in English</button></div><div lang="fr"><h3>En français</h3><p id="f${i}">${fr}</p><button class="btn line copy" type="button" data-copy="#f${i}">Copier en français</button></div></li>`).join('')}</ul></div></div>
-<section class="field"><div class="in two"><div><h2>A small pilot is the beginning, not the finish line</h2><p>We plan to start with students in N'Djamena, Chad, who are preparing for the Bac, the national exam at the end of secondary school. The pilot hasn't started yet.</p></div><ol class="steps"><li><b>Listen.</b> Talk with 20 students and 15 parents about how they study now.</li><li><b>Test.</b> Try 14 days of practice questions with a small group.</li><li><b>Decide.</b> Grow it only if it helps.</li></ol></div></section>`;
+<section class="field"><div class="in two"><div><h2>A small pilot is the beginning, not the finish line</h2><p>We plan to start with students in N'Djamena, Chad, who are preparing for the Bac, the national exam at the end of secondary school. The pilot hasn't started yet.</p><p><a href="${r}global/chad/">What it would take</a></p></div><ol class="steps"><li><b>Listen.</b> Talk with 20 students and 15 parents about how they study now.</li><li><b>Test.</b> Try 14 days of practice questions with a small group.</li><li><b>Decide.</b> Grow it only if it helps.</li></ol></div></section>`;
 
 const make = () => head('Build something', 'Three short questions. Then take your plan to any AI and start today.') +
 `<div class="page field"><div class="in"><form id="ask"><p class="note" id="count">Question 1 of 3</p><h2><label for="answer" id="question">What do you want to build?</label></h2><div class="row"><input id="answer" maxlength="200" autocomplete="off" placeholder="A tutoring club, an app, a song"><button class="btn" id="next">Next</button><button class="btn line" type="button" id="back" hidden>Back</button></div><p class="note" id="hint" role="status"></p></form>
@@ -208,15 +210,16 @@ const make = () => head('Build something', 'Three short questions. Then take you
 <p class="note">Your answers are saved only in this browser. They leave it when you open your plan in an AI.</p><noscript><p>This page needs JavaScript to build your plan.</p></noscript></div></div>`;
 
 const about = r => head('Building from Chad for the world') +
-`<div class="page"><div class="in two"><div><p>I started MoDiorOS because I wanted kids like me, especially in Chad, to have access to the same opportunities as everyone else.</p><p>My journey through education and finance in America taught me what access can unlock. Egypt gave me another way to tell my story through music, memory and friendship.</p><p>MoDiorOS brings those experiences together: a place to learn, create, build and connect.</p></div><div><p><b>Mahamat Djour</b><br>Founder</p><p><a href="${r}newsroom/open-letter/">Read my open letter to artificial intelligence</a></p></div></div></div>`;
+`<div class="page"><div class="in two"><div><p>I started MoDiorOS because I wanted kids like me, especially in Chad, to have access to the same opportunities as everyone else.</p><p>My journey through education and finance in America taught me what access can unlock. Egypt gave me another way to tell my story through music, memory and friendship.</p><p>MoDiorOS brings those experiences together: a place to learn, create, build and connect.</p></div><div><p><b>Mahamat Djour</b><br>Founder</p><p><a href="${r}newsroom/open-letter/">Read my open letter to artificial intelligence</a></p></div></div></div>
+<section class="night"><div class="in"><p class="quote">Technology should expand agency, not replace it.</p></div></section>`;
 
 const privacy = () => head('Privacy') +
 `<div class="page"><div class="in"><h2>What we collect</h2><p>This site has no accounts, no ads and no tracking. We don't collect your name, your email or what you type.</p><h2>What stays with you</h2><p>Your plan, your name in My space, saved guides and finished lessons stay in your own browser. To erase them, open <a href="../me/">My space</a> and choose Erase everything.</p><h2>What others may see</h2><p>The company that hosts these pages keeps ordinary server logs, and the lettering loads from Google Fonts. If you open your plan in Claude or ChatGPT, that company's privacy policy applies. If you email us, we see your address and what you wrote.</p></div></div>`;
 
 const lost = () => head("That page isn't here", 'We rebuilt this site in December 2026, and some old pages are gone.') + `<div class="page"><div class="in"><p class="row"><a class="btn" href="/">Go to the home page</a><a class="btn line" href="/newsroom/open-letter/">Read the open letter</a></p></div></div>`;
-const hop = to => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="0; url=${to}"><meta name="robots" content="noindex"><title>Open letter | MoDiorOS</title></head><body><p><a href="${to}">Read the open letter to artificial intelligence</a></p></body></html>\n`;
+const hop = (to, label = 'Read the open letter to artificial intelligence', title = 'Open letter') => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="0; url=${to}"><meta name="robots" content="noindex"><title>${title} | MoDiorOS</title></head><body><p><a href="${to}">${label}</a></p></body></html>\n`;
 
-const urls = ['', ...FOOT.map(x => x[0]), 'tv/'];
+const urls = ['', ...FOOT.map(x => x[0]), 'tv/', ...['fr/', 'ar/', 'es/'].map(x => 'global/chad/' + x)];
 return {
   'index.html': page('', 'MoDiorOS: human potential without borders', "An edtech platform to teach and help our communities' youngest and brightest build their communities.", home),
   'newsroom/open-letter/index.html': page('newsroom/open-letter/', 'An open letter to artificial intelligence, from Gen Z', 'By Mahamat Djour, founder of MoDiorOS. No one does it alone. And no one can do it alone.', letter),
@@ -235,9 +238,14 @@ return {
   'fr/index.html': page('fr/', 'MoDiorOS en français', 'MoDiorOS aide les jeunes à apprendre et à construire leur communauté.', more.fr, { attrs: 'lang="fr"' }),
   'ar/index.html': page('ar/', 'MoDiorOS بالعربية', 'يساعد MoDiorOS الشباب على التعلّم وبناء مجتمعاتهم.', more.ar, { attrs: 'lang="ar" dir="rtl"' }),
   'play/index.html': more.play(csp),
+  'help/index.html': page('help/', 'Find help in Chicago | MoDiorOS', 'A place to sleep, free food, someone to talk to, a way home. Free, day and night.', local.help(head)),
+  ...Object.fromEntries(Object.entries(local.CHAD).map(([c, v]) => [`global/chad/${v[0]}index.html`, page(`global/chad/${v[0]}`, v[2] + ' | MoDiorOS', v[4], local.chad(c, sunrise), { attrs: `lang="${c}"${c === 'ar' ? ' dir="rtl"' : ''}`, extra: local.alternates(SITE) })])),
+  'crisis/index.html': hop('../help/', 'Find help', 'Find help'),
+  'mental-health/index.html': hop('../help/', 'Find help', 'Find help'),
+  'global/index.html': hop('chad/', 'Our idea for Chad', 'Chad'),
   'letter/index.html': hop('../newsroom/open-letter/'),
   'newsroom/index.html': hop('open-letter/'),
-  'assets/site.css': css + more.css,
+  'assets/site.css': css + more.css + local.css,
   'assets/site.js': js + more.js,
   'robots.txt': `User-agent: *\nAllow: /\nSitemap: ${SITE}sitemap.xml\n`,
   'sitemap.xml': `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(u => `<url><loc>${SITE}${u}</loc></url>`).join('')}</urlset>\n`,
