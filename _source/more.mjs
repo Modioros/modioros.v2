@@ -86,14 +86,14 @@ export const explore = r => {
     ['The open letter', 'An open letter to artificial intelligence, from Gen Z', 'newsroom/open-letter/'],
     ['Find help in Chicago', 'A place to sleep, shelter, food, crisis, someone to talk to, a way home on the CTA', 'help/'], ['Chad', 'How learning with AI could start in Chad. English, French, Arabic, Spanish. Tchad, pilot, Bac', 'global/chad/'],
     ['Learn', 'Three things to ask any AI, in English and French', 'learn/'], ['Build something', 'Three questions, then a plan', 'build/'],
-    ['Store', 'Free tools, things being made, earn your tech, sell', 'store/'], ['My space', 'Your plan, saved guides and lessons. No account, sign in or password', 'me/'],
+    ['Store', 'Free tools, things being made, earn your tech, sell', 'store/'], ['My space', 'Learn as a guest. Your plan, saved guides and lessons, with no email or password', 'me/'],
     ['For schools and teams', 'Workshops, pilots, business, nonprofits', 'business/'], ['About Mo', 'Founder Mahamat Djour', 'about/'], ['Privacy', 'What we collect', 'privacy/'],
     ['En français', 'Page d\'accueil en français', 'fr/'], ['بالعربية', 'الصفحة العربية Arabic', 'ar/'],
     ...GUIDES.map(g => [g[2], g[1] + ' guide. ' + g[3], 'guides/#' + g[0]]),
     ...LESSONS.map(l => [l[1], 'Lesson. ' + l[2].join(' '), 'lessons/#' + l[0]]),
     ...Object.entries(VENTURES).flatMap(([s, v]) => v.map(x => [x[1], x[2] + ' Venture.', 'ventures/#' + x[0]])),
   ];
-  const tiles = [['help/', 'Find help in Chicago', 'A warm place to sleep, food, someone to talk to'], ['guides/', 'Guides', `${GUIDES.length} first steps for money, school, work and home`], ['lessons/', 'Lessons', `${LESSONS.length} short ones, three steps each`], ['store/', 'Store', 'Free tools now, Mo\'s own goods next'], ['ventures/', 'Ventures', 'Everything Mo is building'], ['play/', 'Play', 'Mo Scooter, right in your browser'], ['me/', 'My space', 'Your plan and saved guides, no account'], ['global/chad/', 'Chad', 'How learning could start there, in four languages']];
+  const tiles = [['help/', 'Find help in Chicago', 'A warm place to sleep, food, someone to talk to'], ['guides/', 'Guides', `${GUIDES.length} first steps for money, school, work and home`], ['lessons/', 'Lessons', `${LESSONS.length} short ones, three steps each`], ['store/', 'Store', 'Free tools now, Mo\'s own goods next'], ['ventures/', 'Ventures', 'Everything Mo is building'], ['play/', 'Play', 'Mo Scooter, right in your browser'], ['me/', 'My space', 'Learn as a guest, no email needed'], ['global/chad/', 'Chad', 'How learning could start there, in four languages']];
   return `<div class="head"><div class="in"><h1><label for="find">What do you need?</label></h1><p class="row"><input id="find" type="search" autocomplete="off" placeholder="Rent, scholarships, pottery, Chad"></p><p id="found" role="status"></p></div></div>
 <div class="page"><div class="in"><ul class="tiles" id="tiles">${tiles.map(([h, t, d]) => `<li><a href="${r}${h}"><b>${t}</b><span>${d}</span></a></li>`).join('')}</ul>
 <ul class="hits" id="hits">${rows.map(([t, d, h]) => `<li hidden><a href="${r}${h}"><b>${esc(t)}</b><span>${esc(d)}</span></a></li>`).join('')}</ul></div></div>`;
@@ -108,7 +108,7 @@ export const guides = head => () => {
 
 export const lessons = head => r => head('Small lessons that stick', 'Three steps each. Do one today.') +
 `<div class="page"><div class="in">${LESSONS.map(([id, t, s]) => `<section class="lesson" id="${id}"><h2>${t}</h2><div><ol class="steps">${s.map(x => `<li>${x}</li>`).join('')}</ol><label class="check"><input type="checkbox" data-done="${id}"> I did this one</label></div></section>`).join('')}
-<p><a class="btn" href="${r}learn/">Get prompts for any AI</a></p></div></div>`;
+<p class="row"><a class="btn" href="${r}me/">See my progress</a><a class="btn line" href="${r}learn/">Get prompts for any AI</a></p></div></div>`;
 
 const wait = (name) => mail(`Tell me when ${name} is ready`, `Hi Mo, please email me when ${name} is ready to order.`);
 export const store = head => r => head('Make more. Do more.', 'Start with what\'s free. Ask to hear first about what\'s next.') +
@@ -126,11 +126,12 @@ export const ventures = head => r => head('One vision. Many ventures.', 'What yo
 `<div class="page"><div class="in">${Object.entries(VENTURES).map(([s, v]) => `<section class="group"><h2>${s}</h2><ul class="rows">${v.map(([id, n, d, link]) => `<li id="${id}"><h3>${esc(n)}</h3><p>${d}${link ? ` <a href="${r}${link[1]}">${link[0]}</a>` : ''}</p></li>`).join('')}</ul></section>`).join('')}
 <p><a class="btn" href="${mail('About one of your ventures')}">Talk to Mo about one</a></p><p class="note">These are names for projects and ideas. They aren't claims that a company, trademark, partnership or service exists, and none of them is an investment offer.</p></div></div>`;
 
-export const me = head => r => head('My space', 'Your plan, your guides, your progress. No account and no password.') +
-`<div class="page"><div class="in" id="me"><p class="hi"><label for="name">What should we call you?</label><input id="name" maxlength="40" autocomplete="given-name" placeholder="First name"></p>
+export const me = head => r => head('My space', 'Learn as a guest. No email and no password.') +
+`<div class="page"><div class="in" id="me"><form class="hi" id="guest"><label for="name">What should we call you? (optional)</label><input id="name" maxlength="40" autocomplete="given-name" placeholder="First name"><p class="note">Your guest account is saved in this browser, on this device. We never see it.</p><button class="btn" type="submit" id="begin">Start as a guest</button></form>
+<section class="group"><h2>Next lesson</h2><div id="next" data-lessons="${LESSONS.map(l => l[0] + '=' + l[1]).join('|').replace(/"/g, '&quot;')}" data-href="${r}lessons/#"><h3 id="nexttitle">${LESSONS[0][1]}</h3><p id="lessonsdone">0 of ${LESSONS.length} done</p><p class="row"><a class="btn" id="nextlink" href="${r}lessons/#${LESSONS[0][0]}">Open the lesson</a><a href="${r}lessons/">See all lessons</a></p></div></section>
+<section class="group"><h2>Connect</h2><div><h3><label for="ai">The AI you use</label></h3><p>Pick one and keep learning there with your next lesson and plan filled in. You sign in on its own site.</p><select id="ai"><option value="">Choose your AI</option><option value="claude">Claude</option><option value="chatgpt">ChatGPT</option><option value="other">Another AI</option></select><div id="aiready" hidden><p class="note">This is what we'll fill in. Your name isn't included.</p><p id="aitext" class="filled"></p><p><a class="btn" id="aigo" target="_blank" rel="noopener noreferrer">Continue</a><button class="btn" type="button" id="aicopy" data-copy="#aitext">Copy this for your AI</button></p></div><h3 class="gapup">Google and other sign-ins</h3><p>Not ready yet. For now, use Save a copy below to move to another device.</p></div></section>
 <section class="group"><h2>My plan</h2><div id="myplan"><p>You haven't made one yet. It takes two minutes.</p><a class="btn" href="${r}build/">Make my plan</a></div></section>
 <section class="group"><h2>Saved guides</h2><div id="saved" data-names="${GUIDES.map(g => g[0] + '=' + g[2]).join('|').replace(/"/g, '&quot;')}" data-href="${r}guides/#"><p>Tap "Save to My space" on any guide and it shows up here.</p><a href="${r}guides/">Browse the guides</a></div></section>
-<section class="group"><h2>Lessons</h2><div><p id="lessonsdone">0 of ${LESSONS.length} done</p><a href="${r}lessons/">Go to lessons</a></div></section>
 <section class="group"><h2>Move or erase</h2><div><p>Everything here lives in this browser only. To move to another device, save a copy here, then open it there.</p><p class="row"><button class="btn line copy" type="button" id="export">Save a copy</button><label class="btn line copy" for="import">Open a copy</label><input class="away" type="file" id="import" accept="application/json,.json"><button class="btn line copy" type="button" id="erase">Erase everything</button></p><p id="memsg" role="status"></p></div></section>
 <noscript><p>My space needs JavaScript, because it runs entirely in your browser.</p></noscript></div></div>`;
 
@@ -173,7 +174,7 @@ details .copy{margin-bottom:22px}.links{display:grid;gap:2px}.links a{min-height
 .goods{display:grid;gap:32px 48px;margin-top:32px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
 .field .copy:not(button){background:none}.plan .note{color:var(--soft)}.plan label b{font-weight:700}
 .night .btn{color:#10203f}
-.hi{max-width:420px;margin-bottom:48px}.hi label{display:block;font-weight:700;margin-bottom:6px}.hi input{width:100%}
+.hi{max-width:480px;margin-bottom:48px}.hi .btn{margin-top:4px}.filled{white-space:pre-line;border-left:4px solid var(--sun);padding-left:16px;overflow-wrap:anywhere}.gapup{margin-top:36px}#aiready{margin-top:16px}.hi label{display:block;font-weight:700;margin-bottom:6px}.hi input{width:100%}
 .away{position:absolute;width:1px;height:1px;opacity:0;flex:none;padding:0;border:0}.away:focus-visible+button,.row:has(.away:focus-visible) label{outline:3px solid currentColor;outline-offset:3px}
 .ask.one li{grid-template-columns:1fr}.ask.one .copy{justify-self:start}
 [dir=rtl] .skip{left:auto;right:-999px}[dir=rtl] .skip:focus{right:12px}[dir=rtl] body{font-family:system-ui,"Geeza Pro","Noto Sans Arabic",sans-serif}[dir=rtl] h1,[dir=rtl] h2{line-height:1.3;font-stretch:normal}[dir=rtl] .bar a:first-child{margin:0 0 0 auto}
@@ -224,9 +225,32 @@ if (earn) {
 }
 // My space
 if ($('#me')) {
-  const KEYS = ['name', 'build', 'saved', 'done', 'earn'], msg = t => { $('#memsg').textContent = t; }, el = (t, s) => { const x = document.createElement(t); x.textContent = s; return x; };
+  const KEYS = ['name', 'build', 'saved', 'done', 'earn', 'guest', 'ai'], msg = t => { $('#memsg').textContent = t; }, el = (t, s) => { const x = document.createElement(t); x.textContent = s; return x; };
   const name = $('#name'), title = $('h1'), plan = $('#myplan'), saved = $('#saved'), empty = [plan.innerHTML, saved.innerHTML];
   const names = new Map(saved.dataset.names.split('|').map(x => x.split('=')));
+  const lessons = $('#next').dataset.lessons.split('|').map(x => x.split('=')), ai = $('#ai'), SITES = { claude: ['Claude', 'https://claude.ai/new?q='], chatgpt: ['ChatGPT', 'https://chatgpt.com/?q='] };
+  const learn = () => {
+    const did = list('done').filter(x => lessons.some(l => l[0] === x)), next = lessons.find(l => !did.includes(l[0])), p = get('build', []), pick = get('ai', '');
+    const started = get('guest', false) === true || did.length > 0;
+    $('#begin').textContent = started ? (next ? 'Continue learning' : 'See all lessons') : 'Start as a guest';
+    $('#nexttitle').textContent = next ? next[1] : 'You finished every lesson';
+    $('#lessonsdone').textContent = did.length + ' of ' + lessons.length + ' done';
+    $('#nextlink').href = next ? $('#next').dataset.href + next[0] : $('#myplan a').getAttribute('href');
+    $('#nextlink').textContent = next ? 'Open the lesson' : 'Work on my plan';
+    ai.value = ['claude', 'chatgpt', 'other'].includes(pick) ? pick : '';
+    $('#aiready').hidden = !ai.value;
+    const text = (next ? 'I am working on this lesson: ' + next[1] + '.' : 'I finished the MoDiorOS starter lessons.') + (Array.isArray(p) && p.length === 3 && p.every(Boolean) ? '\\nI want to build: ' + p[0] + '\\nIt is done when: ' + p[1] + '\\nI want to finish: ' + p[2] : '') + '\\n\\nTeach me one small step at a time. Ask me a question before you explain, and check that I understood before moving on.';
+    $('#aitext').textContent = text;
+    const site = SITES[ai.value]; $('#aigo').hidden = !site; $('#aicopy').hidden = !!site;
+    if (site) { $('#aigo').href = site[1] + encodeURIComponent(text); $('#aigo').textContent = 'Continue in ' + site[0]; } else $('#aigo').removeAttribute('href');
+  };
+  ai.addEventListener('change', () => { set('ai', ai.value); learn(); });
+  $('#guest').addEventListener('submit', e => {
+    e.preventDefault(); set('name', name.value.trim());
+    if (!set('guest', true)) { msg('This browser is blocking saved data, so your progress can\\u2019t be kept. Private browsing can cause this. You can still read every lesson.'); $('#memsg').scrollIntoView({ block: 'center' }); return; }
+    const did = list('done'), next = lessons.find(l => !did.includes(l[0]));
+    location.href = $('#next').dataset.href + (next ? next[0] : '');
+  });
   const show = () => {
     const who = String(get('name', '') || '').slice(0, 40); if (name.value !== who) name.value = who;
     title.textContent = who ? who + '\\u2019s space' : 'My space';
@@ -238,7 +262,7 @@ if ($('#me')) {
     } else plan.innerHTML = empty[0];
     const ids = list('saved').filter(x => names.has(x));
     if (ids.length) { const u = document.createElement('ul'); u.className = 'hits'; ids.forEach(id => { const li = document.createElement('li'), a = document.createElement('a'); a.href = saved.dataset.href + id; a.append(el('b', names.get(id))); li.append(a); u.append(li); }); saved.replaceChildren(u); } else saved.innerHTML = empty[1];
-    $('#lessonsdone').textContent = $('#lessonsdone').textContent.replace(/^\\d+/, list('done').length);
+    learn();
   };
   name.addEventListener('input', () => { set('name', name.value.trim()); show2(); });
   const show2 = () => { const w = name.value.trim(); title.textContent = w ? w + '\\u2019s space' : 'My space'; };

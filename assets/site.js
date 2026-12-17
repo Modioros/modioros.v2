@@ -103,9 +103,32 @@ if (earn) {
 }
 // My space
 if ($('#me')) {
-  const KEYS = ['name', 'build', 'saved', 'done', 'earn'], msg = t => { $('#memsg').textContent = t; }, el = (t, s) => { const x = document.createElement(t); x.textContent = s; return x; };
+  const KEYS = ['name', 'build', 'saved', 'done', 'earn', 'guest', 'ai'], msg = t => { $('#memsg').textContent = t; }, el = (t, s) => { const x = document.createElement(t); x.textContent = s; return x; };
   const name = $('#name'), title = $('h1'), plan = $('#myplan'), saved = $('#saved'), empty = [plan.innerHTML, saved.innerHTML];
   const names = new Map(saved.dataset.names.split('|').map(x => x.split('=')));
+  const lessons = $('#next').dataset.lessons.split('|').map(x => x.split('=')), ai = $('#ai'), SITES = { claude: ['Claude', 'https://claude.ai/new?q='], chatgpt: ['ChatGPT', 'https://chatgpt.com/?q='] };
+  const learn = () => {
+    const did = list('done').filter(x => lessons.some(l => l[0] === x)), next = lessons.find(l => !did.includes(l[0])), p = get('build', []), pick = get('ai', '');
+    const started = get('guest', false) === true || did.length > 0;
+    $('#begin').textContent = started ? (next ? 'Continue learning' : 'See all lessons') : 'Start as a guest';
+    $('#nexttitle').textContent = next ? next[1] : 'You finished every lesson';
+    $('#lessonsdone').textContent = did.length + ' of ' + lessons.length + ' done';
+    $('#nextlink').href = next ? $('#next').dataset.href + next[0] : $('#myplan a').getAttribute('href');
+    $('#nextlink').textContent = next ? 'Open the lesson' : 'Work on my plan';
+    ai.value = ['claude', 'chatgpt', 'other'].includes(pick) ? pick : '';
+    $('#aiready').hidden = !ai.value;
+    const text = (next ? 'I am working on this lesson: ' + next[1] + '.' : 'I finished the MoDiorOS starter lessons.') + (Array.isArray(p) && p.length === 3 && p.every(Boolean) ? '\nI want to build: ' + p[0] + '\nIt is done when: ' + p[1] + '\nI want to finish: ' + p[2] : '') + '\n\nTeach me one small step at a time. Ask me a question before you explain, and check that I understood before moving on.';
+    $('#aitext').textContent = text;
+    const site = SITES[ai.value]; $('#aigo').hidden = !site; $('#aicopy').hidden = !!site;
+    if (site) { $('#aigo').href = site[1] + encodeURIComponent(text); $('#aigo').textContent = 'Continue in ' + site[0]; } else $('#aigo').removeAttribute('href');
+  };
+  ai.addEventListener('change', () => { set('ai', ai.value); learn(); });
+  $('#guest').addEventListener('submit', e => {
+    e.preventDefault(); set('name', name.value.trim());
+    if (!set('guest', true)) { msg('This browser is blocking saved data, so your progress can\u2019t be kept. Private browsing can cause this. You can still read every lesson.'); $('#memsg').scrollIntoView({ block: 'center' }); return; }
+    const did = list('done'), next = lessons.find(l => !did.includes(l[0]));
+    location.href = $('#next').dataset.href + (next ? next[0] : '');
+  });
   const show = () => {
     const who = String(get('name', '') || '').slice(0, 40); if (name.value !== who) name.value = who;
     title.textContent = who ? who + '\u2019s space' : 'My space';
@@ -117,7 +140,7 @@ if ($('#me')) {
     } else plan.innerHTML = empty[0];
     const ids = list('saved').filter(x => names.has(x));
     if (ids.length) { const u = document.createElement('ul'); u.className = 'hits'; ids.forEach(id => { const li = document.createElement('li'), a = document.createElement('a'); a.href = saved.dataset.href + id; a.append(el('b', names.get(id))); li.append(a); u.append(li); }); saved.replaceChildren(u); } else saved.innerHTML = empty[1];
-    $('#lessonsdone').textContent = $('#lessonsdone').textContent.replace(/^\d+/, list('done').length);
+    learn();
   };
   name.addEventListener('input', () => { set('name', name.value.trim()); show2(); });
   const show2 = () => { const w = name.value.trim(); title.textContent = w ? w + '\u2019s space' : 'My space'; };
